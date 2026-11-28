@@ -145,7 +145,7 @@ const starStr = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 function showTitle() {
   screen(h('div', { class: 'title-screen' },
     h('button', { class: 'icon-btn corner', 'aria-label': '設定', onclick: showSettings }, '⚙️'),
-    h('div', { class: 'logo' }, T('生氣王子', 'h1'), T('闖關大冒險', 'h2')),
+    h('div', { class: 'logo' }, h('h1', null, '生氣王子'), h('h2', null, '闖關大冒險')),
     h('button', { class: 'btn big rose go', onclick: () => { sfx.good(); say(D.intro); showMap(true); } }, T('開始冒險'), ' ▶'),
     h('div', { class: 'credit' }, '故事改寫自賴馬《生氣王子》情節，僅供親子共讀練習；插圖為原創，非原書圖畫。')));
 }
@@ -509,7 +509,7 @@ function levelMemory() {
   current = levelMemory;
   const deck = shuffle(D.memory.flatMap((m, i) => [{ pair: i, kind: 'img', ...m }, { pair: i, kind: 'word', ...m }]));
   let open = [], moves = 0, matched = 0, busy = false;
-  const movesEl = h('span', { class: 'stars-mini' }, '0');
+  const movesEl = h('span', { class: 'stars-mini', title: '翻牌次數' }, '0');
   const grid = h('div', { class: 'mem' });
   deck.forEach(c => {
     const face = c.kind === 'img' ? h('img', { src: img(c.img), alt: '' }) : T(c.t, 'div', 'w');
@@ -524,7 +524,7 @@ function levelMemory() {
     sfx.flip(); el.classList.add('open'); open.push({ c, el });
     say([{ who: 'n', t: c.t }]);
     if (open.length < 2) return;
-    busy = true; moves++; movesEl.textContent = moves;
+    busy = true; moves++; movesEl.textContent = '🔄' + moves;
     const [a, b] = open; open = [];
     if (a.c.pair === b.c.pair) {
       await wait(450); a.el.classList.add('done'); b.el.classList.add('done'); a.el.classList.remove('open'); b.el.classList.remove('open');

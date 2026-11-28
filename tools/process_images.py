@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """把 ChatGPT 產生的原圖（raw/gpt_0..5）切成遊戲用素材。
-gpt_0 = 故事 a1-a4, gpt_1 = b1-b4, gpt_2 = c1-c4（2x2 四格）
-gpt_3 = 封面, gpt_4 / gpt_5 = 嚮導角色表、關卡圖示（白底）— 依內容自動判斷
+grid_a/b/c = 故事 a1-a4、b1-b4、c1-c4（2x2 四格）
+cover = 封面；guide_sheet = 嚮導角色表；icon_sheet = 關卡圖示（白底）
 """
 import os, sys
 import numpy as np
@@ -12,11 +12,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'raw')
 IMG = os.path.join(ROOT, 'img')
 
-def load(i):
-    for ext in ('jpg', 'png', 'webp'):
-        p = os.path.join(RAW, f'gpt_{i}.{ext}')
-        if os.path.exists(p): return Image.open(p).convert('RGB')
-    raise FileNotFoundError(i)
+def load(name):
+    return Image.open(os.path.join(RAW, name + '.jpg')).convert('RGB')
 
 def gutters(arr, axis, lo, hi):
     """在 [lo,hi) 範圍找最白的一條線（四格之間的白色間隔）"""
@@ -107,32 +104,30 @@ def order_boxes(boxes, rows):
 
 def main():
     os.makedirs(IMG, exist_ok=True)
-    split_grid(load(0), ['a1', 'a2', 'a3', 'a4'])
-    split_grid(load(1), ['b1', 'b2', 'b3', 'b4'])
-    split_grid(load(2), ['c1', 'c2', 'c3', 'c4'])
-    cov = load(3)
+    split_grid(load('grid_a'), ['a1', 'a2', 'a3', 'a4'])
+    split_grid(load('grid_b'), ['b1', 'b2', 'b3', 'b4'])
+    split_grid(load('grid_c'), ['c1', 'c2', 'c3', 'c4'])
+    cov = load('cover')
     cov.resize((1536, 1024), Image.LANCZOS).save(os.path.join(IMG, 'cover.jpg'), quality=84, optimize=True, progressive=True)
     cov.resize((1200, 800), Image.LANCZOS).crop((0, 85, 1200, 715)).save(os.path.join(IMG, 'og.jpg'), quality=82)
     print('saved cover')
     # 嚮導 vs 圖示：以元件數量判斷（6 個 = 嚮導，8 個 = 圖示）
-    sheets = {}
-    for i in (4, 5):
-        im = load(i); bx = components(im)
-        print('sheet', i, 'components', len(bx), [b[4] for b in bx])
-        sheets[i] = (im, bx)
-    gi = min(sheets, key=lambda k: abs(len(sheets[k][1]) - 6))
-    ii = 9 - gi
-    gim, gb = sheets[gi]
+    gim = load('guide_sheet'); gb = components(gim)
+    print('guide components', len(gb), [b[4] for b in gb])
     gb = sorted(gb, key=lambda b: -b[4])[:6]
     poses = ['wave', 'cheer', 'think', 'point', 'read', 'calm']
     for name, b in zip(poses, order_boxes(gb, 2)):
         c = cutout(gim, b); c.thumbnail((360, 360), Image.LANCZOS)
         c.save(os.path.join(IMG, f'guide-{name}.png'), optimize=True); print('guide', name, c.size)
-    iim, ib = sheets[ii]
-    ib = sorted(ib, key=lambda b: -b[4])[:8]
-    for n, b in enumerate(order_boxes(ib, 2), 1):
-        c = cutout(iim, b, pad=6); c.thumbnail((256, 256), Image.LANCZOS)
-        c.save(os.path.join(IMG, f'icon-{n}.png'), optimize=True); print('icon', n, c.size)
+    iim = load('icon_sheet'); W, H = iim.size
+    n = 0
+    for r in range(2):
+        for cidx in range(4):
+            n += 1
+            cell = iim.crop((cidx * W // 4, r * H // 2, (cidx + 1) * W // 4, (r + 1) * H // 2))
+            bx = sorted(components(cell, 0.05), key=lambda b: -b[4])[0]
+            c = cutout(cell, bx, pad=6); c.thumbnail((256, 256), Image.LANCZOS)
+            c.save(os.path.join(IMG, f'icon-{n}.png'), optimize=True); print('icon', n, c.size)
     ic = Image.open(os.path.join(IMG, 'icon-4.png')).convert('RGBA')
     sq = Image.new('RGBA', (max(ic.size),) * 2, (0, 0, 0, 0)); sq.paste(ic, ((sq.width - ic.width) // 2, (sq.height - ic.height) // 2))
     sq.resize((192, 192), Image.LANCZOS).save(os.path.join(IMG, 'icon-192.png'))

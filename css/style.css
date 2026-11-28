@@ -90,6 +90,7 @@ img { display: block; max-width: 100%; -webkit-user-drag: none; }
 /* ===== 地圖 ===== */
 .map-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .map-head .t { flex: 1; font-size: 1.5rem; }
+@media (max-width: 480px) { .map-head .t { font-size: 1.2rem; } .total-stars { font-size: 1rem; padding: 6px 10px; } }
 .total-stars { background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 1.2rem; box-shadow: var(--shadow); color: var(--gold-d); }
 .map { position: relative; margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
 .node { position: relative; background: var(--paper); border-radius: 24px; box-shadow: var(--shadow); padding: 12px 8px 10px; text-align: center; transition: transform .1s; }
@@ -138,6 +139,7 @@ img { display: block; max-width: 100%; -webkit-user-drag: none; }
 .slot img { width: 100%; height: 100%; object-fit: cover; animation: pop .35s; }
 .slot .sn { position: absolute; top: 3px; left: 5px; font-size: .9rem; color: #fff; background: var(--mint-d); border-radius: 8px; padding: 0 6px; }
 .pool { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (min-width: 900px) { .pool { grid-template-columns: repeat(6, 1fr); } .pcard .cap { font-size: 1rem; } }
 .pcard { background: #fff; border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; text-align: center; transition: transform .1s, opacity .3s; }
 .pcard img { width: 100%; aspect-ratio: 3/2; object-fit: cover; }
 .pcard .cap { padding: 6px 6px 8px; font-size: 1.1rem; line-height: 1.6; }
@@ -170,7 +172,7 @@ img { display: block; max-width: 100%; -webkit-user-drag: none; }
 .thermo { position: relative; width: 56px; height: 300px; margin: 0 auto; background: #fff; border-radius: 30px; box-shadow: var(--shadow); overflow: hidden; }
 .thermo > i { position: absolute; left: 8px; right: 8px; bottom: 8px; border-radius: 22px; transition: height 1.2s, background 1.2s; }
 .thermo-lbl { text-align: center; font-size: .95rem; margin-top: 6px; }
-.breath { display: grid; place-items: center; gap: 14px; }
+.breath { display: grid; place-items: center; gap: 56px; padding: 34px 0 10px; }
 .circle { width: 170px; height: 170px; border-radius: 50%; display: grid; place-items: center; font-size: 1.6rem; color: #fff;
   background: radial-gradient(circle at 35% 30%, #FFB199, #FF6B6B); box-shadow: 0 0 0 12px rgba(255,107,107,.18); transition: transform 4s ease-in-out, background 1.2s, box-shadow 1.2s; }
 .circle.cool { background: radial-gradient(circle at 35% 30%, #CDEBFF, #5BA8E6); box-shadow: 0 0 0 12px rgba(91,168,230,.2); }
@@ -184,7 +186,7 @@ img { display: block; max-width: 100%; -webkit-user-drag: none; }
 .basket:active { transform: translateY(4px); box-shadow: none; }
 
 /* ===== 翻翻牌 ===== */
-.mem { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; perspective: 900px; }
+.mem { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; perspective: 900px; max-width: 640px; width: 100%; margin: 0 auto; }
 .mcard { position: relative; aspect-ratio: 1; border-radius: 16px; background: transparent; padding: 0; }
 .mcard .in { position: absolute; inset: 0; transition: transform .45s; transform-style: preserve-3d; }
 .mcard.open .in, .mcard.done .in { transform: rotateY(180deg); }
